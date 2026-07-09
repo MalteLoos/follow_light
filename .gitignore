@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+wall_crossing/worlds/.wall_crossing.wbproj
+wall_crossing/results/
+.claude/

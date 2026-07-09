@@ -1,0 +1,54 @@
+#VRML_SIM R2025a utf8
+# Mini Project 2 - The Wall Crossing Challenge
+# 2 m x 3 m arena split by a wall with k holes (built at startup by the
+# supervisor, which also spawns n e-pucks at random poses in the left half).
+# Configuration via environment variables: WC_N, WC_K, WC_SEED, WC_ALGO,
+# WC_TIMEOUT, WC_BATCH (see README.md).
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
+IMPORTABLE EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/gctronic/e-puck/protos/E-puck.proto"
+
+WorldInfo {
+  title "Wall Crossing Challenge"
+  basicTimeStep 32
+  contactProperties [
+    ContactProperties {
+      material1 "default"
+      material2 "default"
+      coulombFriction [
+        0.5
+      ]
+    }
+  ]
+}
+Viewpoint {
+  orientation -0.5 0.5 0.7 2.0
+  position 0 -2.6 3.2
+}
+Background {
+  skyColor [
+    0.15 0.15 0.15
+  ]
+}
+DEF ARENA RectangleArena {
+  floorSize 3 2
+  floorTileSize 0.5 0.5
+  wallHeight 0.1
+  wallThickness 0.02
+}
+# Linear attenuation: e-puck light sensors only discriminate irradiance in
+# [1, 2] W/m^2 (lookupTable 1->4095, 2->0). intensity 2.6 / r gives:
+#   * readable gradient over the whole left half (r in [1.35, 2.6])
+#   * full saturation (arrival cue) only within r <= 1.3 m, which is
+#     geometrically reachable only on the right side of the wall.
+DEF TARGET_LIGHT PointLight {
+  attenuation 0 1 0
+  intensity 2.6
+  location 1.35 0 0.12
+  castShadows FALSE
+}
+DEF WC_SUPERVISOR Robot {
+  name "wc_supervisor"
+  controller "supervisor_arena"
+  supervisor TRUE
+}
